@@ -4,6 +4,11 @@
   "main": "src/worker/index.tsx",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Dominio propio. Cloudflare crea los registros DNS al publicar; www redirige al dominio principal.
+  "routes": [
+    { "pattern": "commitwrapped.xyz", "custom_domain": true },
+    { "pattern": "www.commitwrapped.xyz", "custom_domain": true }
+  ],
   // Archivos estáticos (CSS, JS del cliente, íconos). Si una ruta coincide con un archivo, se sirve sin pasar por el Worker.
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "d1_databases": [

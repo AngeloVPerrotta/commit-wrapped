@@ -1,5 +1,6 @@
 // Datos de ejemplo para la landing y las demos. Siempre se muestran marcados como ejemplo.
 import { busiestDay, daysWithoutTokens, longestStreak } from './stats';
+import { WRAPPED_VERSION, type WrappedStats } from './wrapped';
 
 export function seeded(seed: number): () => number {
   let s = seed | 0;
@@ -52,6 +53,20 @@ export const SAMPLE_DAYS: readonly number[] = (() => {
   return days;
 })();
 
+/** Histograma de commits por día y hora (UTC) de ejemplo: picos a media mañana, tarde y algo de noche. */
+const SAMPLE_WEEK_HOUR_UTC: number[] = (() => {
+  const r = seeded(77);
+  const local = (weekday: number, hour: number) => {
+    const weekend = weekday === 0 || weekday === 6;
+    const curve = hour >= 9 && hour <= 12 ? 9 : hour >= 14 && hour <= 19 ? 11 : hour >= 20 && hour <= 23 ? 6 : hour <= 2 ? 4 : 0.4;
+    return Math.round(curve * (weekend ? 0.35 : 1) * (0.5 + r()));
+  };
+  const out = new Array<number>(168).fill(0);
+  for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) out[(d * 24 + h + 3) % 168] = local(d, h); // UTC−3
+  out[(5 * 24 + 19 + 3) % 168] = 4; // algún deploy en viernes a la tarde
+  return out;
+})();
+
 export const SAMPLE = {
   user: 'tu-usuario',
   year: SAMPLE_YEAR_NUMBER,
@@ -63,3 +78,43 @@ export const SAMPLE = {
   topLang: { name: 'TypeScript', color: '#3178c6' },
   fixCount: 143,
 } as const;
+
+/** Wrapped completo de ejemplo, con el mismo formato que devuelve la capa de datos. */
+export const SAMPLE_WRAPPED: WrappedStats = {
+  version: WRAPPED_VERSION,
+  year: SAMPLE_YEAR_NUMBER,
+  login: 'tu-usuario',
+  name: null,
+  avatarUrl: '',
+  source: 'public',
+  computedAt: '2026-11-26T12:00:00.000Z',
+  through: '2026-12-31',
+  days: [...SAMPLE_DAYS],
+  total: SAMPLE_TOTAL,
+  breakdown: { commits: 904, pullRequests: 47, reviews: 63, issues: 22, private: 248 },
+  streak: { longest: longestStreak(SAMPLE_DAYS), current: 4 },
+  busiestDay: { date: '2026-03-14', count: SAMPLE_DAYS[PEAK] ?? 0 },
+  noTokenDays: daysWithoutTokens(SAMPLE_DAYS),
+  languages: [
+    { name: 'TypeScript', color: '#3178c6', share: 0.61 },
+    { name: 'Python', color: '#3572A5', share: 0.22 },
+    { name: 'Go', color: '#00ADD8', share: 0.09 },
+  ],
+  topRepos: [
+    { name: 'tu-usuario/api-pagos', commits: 312 },
+    { name: 'tu-usuario/dotfiles', commits: 88 },
+  ],
+  crew: [
+    { login: 'mb-dev', avatarUrl: '', reviews: 63, coauthored: 4, score: 71 },
+    { login: 'lt-code', avatarUrl: '', reviews: 21, coauthored: 0, score: 21 },
+    { login: 'jr-ops', avatarUrl: '', reviews: 9, coauthored: 6, score: 21 },
+  ],
+  ai: { sampled: 600, coauthored: 186, byTool: { claude: 121, copilot: 44, cursor: 17, devin: 0, other: 4 } },
+  messages: {
+    sampled: 600,
+    fixCount: 143,
+    topWord: 'fix',
+    honest: { message: 'no idea what I did but it works', date: '2026-08-14T06:12:00Z', repo: 'tu-usuario/api-pagos' },
+  },
+  weekHourUtc: SAMPLE_WEEK_HOUR_UTC,
+};

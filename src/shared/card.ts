@@ -2,6 +2,7 @@
 import { STRINGS, type Lang } from './i18n';
 import { pixelOn, pixelWidth } from './pixelfont';
 import { level } from './stats';
+import type { WrappedStats } from './wrapped';
 
 export interface CardData {
   user: string;
@@ -14,6 +15,20 @@ export interface CardData {
 }
 
 export type CardTheme = 'light' | 'dark';
+
+/** Datos de la tarjeta a partir de un Wrapped calculado. */
+export function cardDataFromStats(stats: WrappedStats): CardData {
+  const top = stats.languages[0];
+  return {
+    user: stats.login,
+    year: stats.year,
+    total: stats.total,
+    streak: stats.streak.longest,
+    noTokenDays: stats.noTokenDays,
+    topLang: top ? { name: top.name, color: top.color ?? '#8b949e' } : null,
+    days: stats.days,
+  };
+}
 
 const THEMES: Record<CardTheme, { bg: string; border: string; ink: string; muted: string; cells: readonly string[] }> = {
   light: { bg: '#ffffff', border: '#d1d9e0', ink: '#1f2328', muted: '#59636e', cells: ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'] },
