@@ -1,31 +1,15 @@
 import { Hono, type Context } from 'hono';
 import { getCookie } from 'hono/cookie';
-import { renderCard, type CardTheme } from '../shared/card';
+import { cardDataFromStats, renderCard, renderPlaceholderCard, type CardTheme } from '../shared/card';
 import { STRINGS, detectLang, isLang, normalizeLogin, type Lang } from '../shared/i18n';
-import { SAMPLE, SAMPLE_WRAPPED } from '../shared/sample';
+import { SAMPLE_WRAPPED } from '../shared/sample';
 import { Landing } from './pages/Landing';
 import { Message } from './pages/Message';
 import { WrappedPage } from './pages/Wrapped';
 
 import { finishOAuth, revokeToken, startOAuth } from './auth';
-import type { AppEnv, Bindings } from './env';
-
-/** Diagnóstico local: cuántas contribuciones ve el token de la persona y cuántas se ven en público. Solo números. */
-async function compareVisibility(env: Bindings, userToken: string, login: string) {
-  const query = `query($login: String!) { user(login: $login) { contributionsCollection(from: "2026-01-01T00:00:00Z", to: "2026-12-31T23:59:59Z") {
-    contributionCalendar { totalContributions } restrictedContributionsCount totalCommitContributions hasAnyRestrictedContributions } } }`;
-  const ask = async (token: string | undefined) => {
-    if (!token) return null;
-    const res = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'commit-wrapped', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query, variables: { login } }),
-    });
-    const body = (await res.json()) as { data?: { user?: { contributionsCollection?: unknown } } };
-    return body.data?.user?.contributionsCollection ?? null;
-  };
-  return { login, scope: 'read:user', withUserToken: await ask(userToken), withPublicToken: await ask(env.GITHUB_TOKEN) };
-}
+import type { AppEnv } from './env';
+import { getWrapped } from './github';
 
 type Env = AppEnv;
 type Ctx = Context<Env>;
@@ -96,18 +80,35 @@ app.get('/:lang{e[sn]}/u/:user', (c) => {
   return c.html(<Message lang={lang} title={s.title(login)} body={s.body} back={s.back} path={`/${lang}/u/${login}`} {...pageProps(c)} />);
 });
 
-// Tarjeta para el README. Por ahora con datos de ejemplo; con la capa de datos usa los reales.
-app.get('/card/:file{[^/]+\\.svg}', (c) => {
-  const login = normalizeLogin(c.req.param('file').replace(/\.svg$/, '')) ?? 'tu-usuario';
+// Tarjeta para el README con los datos reales (públicos) de la persona.
+// `tu-usuario` muestra la tarjeta de ejemplo, para la landing y la documentación.
+app.get('/card/:file{[^/]+\\.svg}', async (c) => {
+  const login = normalizeLogin(c.req.param('file').replace(/\.svg$/, ''));
   const theme: CardTheme = c.req.query('theme') === 'dark' ? 'dark' : 'light';
   const langParam = c.req.query('lang');
   const lang: Lang = isLang(langParam) ? langParam : 'en';
-  const svg = renderCard(
-    { user: login, year: SAMPLE.year, total: SAMPLE.total, streak: SAMPLE.streak, noTokenDays: SAMPLE.noTokenDays, topLang: SAMPLE.topLang, days: SAMPLE.days },
-    lang,
-    theme,
-  );
-  return c.body(svg, 200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+  const headers = { 'Content-Type': 'image/svg+xml; charset=utf-8' };
+  if (!login || login === 'tu-usuario' || login === 'your-username') {
+    const sample = { ...SAMPLE_WRAPPED, login: login ?? 'tu-usuario' };
+    return c.body(renderCard(cardDataFromStats(sample), lang, theme), 200, { ...headers, 'Cache-Control': 'public, max-age=86400' });
+  }
+  const result = await getWrapped(c.env, login);
+  if (result.status === 'ok') {
+    return c.body(renderCard(cardDataFromStats(result.stats), lang, theme), 200, { ...headers, 'Cache-Control': 'public, max-age=3600' });
+  }
+  const status = result.status === 'not_found' ? 404 : 503;
+  return c.body(renderPlaceholderCard(theme), status, { ...headers, 'Cache-Control': 'public, max-age=300' });
+});
+
+// Datos crudos del Wrapped (los usa la historia para refrescar y sirve para depurar).
+app.get('/api/wrapped/:user', async (c) => {
+  const login = normalizeLogin(c.req.param('user'));
+  if (!login) return c.json({ status: 'not_found' }, 404);
+  const result = await getWrapped(c.env, login);
+  const status = result.status === 'ok' ? 200 : result.status === 'not_found' ? 404 : result.status === 'queued' ? 429 : 503;
+  if (result.status === 'queued') c.header('Retry-After', String(result.retryAfter));
+  c.header('Cache-Control', result.status === 'ok' ? 'public, max-age=600' : 'no-store');
+  return c.json(result, status);
 });
 
 // «Conectar con GitHub». Sin credenciales configuradas, vuelve a la landing.
@@ -123,15 +124,13 @@ app.get('/auth/github/callback', async (c) => {
   const result = await finishOAuth(c, origin, langFromRequest(c));
   if (!result.ok) return c.redirect(`/${result.lang}/?login=${result.reason}`, 302);
   try {
-    // Provisorio, solo en local: compara lo que ve el token de la persona con lo público.
-    // Cuando esté la capa de datos, acá se calcula el Wrapped privado y se redirige a la historia.
-    if (origin.startsWith('http://127.0.0.1') || origin.startsWith('http://localhost')) {
-      return c.json(await compareVisibility(c.env, result.token, result.login));
-    }
-    return c.redirect(`/${result.lang}/u/${result.login}`, 302);
+    // Calcula el Wrapped con lo privado (solo cantidades) y lo deja en caché.
+    // Si GitHub falla o hay fila, la historia se muestra igual con los datos públicos.
+    await getWrapped(c.env, result.login, { token: result.token, force: true });
   } finally {
     c.executionCtx.waitUntil(revokeToken(c.env, result.token));
   }
+  return c.redirect(`/${result.lang}/u/${result.login}`, 302);
 });
 
 app.get('/robots.txt', (c) =>

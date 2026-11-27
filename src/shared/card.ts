@@ -45,6 +45,24 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 export const CARD_WIDTH = 495;
 export const CARD_HEIGHT = 254;
 
+/** Tarjeta neutra para cuando todavía no hay datos (usuario inexistente o GitHub sin cuota). */
+export function renderPlaceholderCard(theme: CardTheme = 'light'): string {
+  const c = THEMES[theme];
+  const cells: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    cells.push(`<rect x="${20 + i * 12}" y="58" width="10" height="10" rx="2" fill="${c.cells[i + 1]}"/>`);
+  }
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="96" viewBox="0 0 ${CARD_WIDTH} 96" role="img" aria-label="Commit Wrapped 2026">`,
+    `<g font-family="${FONT}">`,
+    `<rect x="0.5" y="0.5" width="${CARD_WIDTH - 1}" height="95" rx="10" fill="${c.bg}" stroke="${c.border}"/>`,
+    `<text x="20" y="40" font-size="13" font-weight="700" letter-spacing="1.4" fill="${c.ink}">COMMIT WRAPPED 2026</text>`,
+    ...cells,
+    `<text x="${CARD_WIDTH - 20}" y="67" font-size="12" text-anchor="end" fill="${c.muted}">commitwrapped.xyz</text>`,
+    `</g></svg>`,
+  ].join('');
+}
+
 export function renderCard(data: CardData, lang: Lang, theme: CardTheme = 'light'): string {
   const t = STRINGS[lang].card;
   const c = THEMES[theme];
