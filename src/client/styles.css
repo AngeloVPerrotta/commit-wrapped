@@ -1262,8 +1262,10 @@ h2 {
 }
 .cv-title {
   margin: 0;
-  font: 800 9.4cqw/0.98 var(--f-display);
-  letter-spacing: -0.04em;
+  font: 800 9.4cqw/1 var(--f-display);
+  letter-spacing: -0.025em;
+  /* Mismo ajuste óptico que el título de la landing: a este tamaño, sin esto los números se ven angostos. */
+  font-variation-settings: 'opsz' 96;
   text-wrap: balance;
 }
 .cv-login {
@@ -2268,9 +2270,11 @@ h2 {
 .st-brand .brand-mark {
   flex: none;
 }
-.st-handle {
+.st-wordmark {
   overflow: hidden;
-  font: 600 max(12px, 3.4cqw)/1 var(--f-mono);
+  font: 750 max(14px, 3.9cqw)/1 var(--f-display);
+  letter-spacing: -0.015em;
+  font-variation-settings: 'opsz' 96;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

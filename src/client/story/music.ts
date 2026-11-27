@@ -6,7 +6,7 @@ export type Sfx = 'enter' | 'back' | 'key' | 'tick' | 'rewind';
 
 const BPM = 78;
 const STEP = 60 / BPM / 4; // semicorchea
-const VOLUME = 0.42;
+const VOLUME = 0.85;
 
 // Fmaj7, Em7, Dm7, Cmaj7: el clásico loop de cuatro compases.
 const CHORDS = [
@@ -76,8 +76,9 @@ export class Lofi {
     tone.type = 'lowpass';
     tone.frequency.value = 6200;
     const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -16;
-    comp.ratio.value = 3;
+    comp.threshold.value = -18;
+    comp.knee.value = 8;
+    comp.ratio.value = 4;
     this.master = ac.createGain();
     this.master.gain.value = 0;
     this.music = ac.createGain();
@@ -93,7 +94,7 @@ export class Lofi {
     // Los acordes pasan por un filtro bajo y una oscilación lenta de afinación (como una cinta gastada).
     this.pad = ac.createBiquadFilter();
     this.pad.type = 'lowpass';
-    this.pad.frequency.value = 950;
+    this.pad.frequency.value = 1800;
     this.pad.Q.value = 0.4;
     this.pad.connect(this.music);
     const lfo = ac.createOscillator();
@@ -204,7 +205,7 @@ export class Lofi {
     const bar = Math.floor(step / 16);
     const chord = CHORDS[bar % 4] ?? CHORDS[0]!;
     const swing = s16 % 2 ? STEP * 0.16 : 0;
-    const drums = bar >= 2; // los dos primeros compases son solo acordes y teclas
+    const drums = bar >= 1; // el primer compás es solo acordes y teclas
 
     if (s16 === 0) {
       chord.forEach((note, i) => this.padNote(note, t + i * 0.014, STEP * 16 * 0.98, i % 2 ? 6 : -6));
@@ -228,8 +229,8 @@ export class Lofi {
       }
     }
 
-    // Piano eléctrico en corcheas, a partir del tercer compás.
-    if (bar >= 2 && s16 % 2 === 0) {
+    // Piano eléctrico en corcheas, desde el primer compás.
+    if (s16 % 2 === 0) {
       const note = this.melody[((bar % 4) * 8 + s16 / 2) % 32];
       const vary = bar % 8 >= 4 && this.rnd() < 0.25;
       if (note && !vary) this.keys(note, t + swing, STEP * 5);
@@ -245,8 +246,8 @@ export class Lofi {
     this.wow.connect(o.detune);
     const g = ac.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.026, t + 0.18);
-    g.gain.setValueAtTime(0.026, t + dur - 0.6);
+    g.gain.linearRampToValueAtTime(0.055, t + 0.18);
+    g.gain.setValueAtTime(0.055, t + dur - 0.6);
     g.gain.linearRampToValueAtTime(0.0001, t + dur);
     o.connect(g);
     g.connect(this.pad);
@@ -263,24 +264,30 @@ export class Lofi {
 
   private bass(midi: number, t: number, dur: number, gain = 1): void {
     const ac = this.ac!;
-    const o = ac.createOscillator();
-    o.type = 'triangle';
-    o.frequency.value = mtof(midi);
     const g = ac.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.16 * gain, t + 0.03);
+    g.gain.linearRampToValueAtTime(0.2 * gain, t + 0.03);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g);
     g.connect(this.music);
-    o.start(t);
-    o.stop(t + dur + 0.05);
+    // La fundamental más una octava arriba: los parlantes de notebook y celular no reproducen graves.
+    [1, 2].forEach((mult, i) => {
+      const o = ac.createOscillator();
+      o.type = 'triangle';
+      o.frequency.value = mtof(midi) * mult;
+      const og = ac.createGain();
+      og.gain.value = i ? 0.45 : 1;
+      o.connect(og);
+      og.connect(g);
+      o.start(t);
+      o.stop(t + dur + 0.05);
+    });
   }
 
   private keys(midi: number, t: number, dur: number): void {
     const ac = this.ac!;
     const g = ac.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.06, t + 0.01);
+    g.gain.linearRampToValueAtTime(0.12, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     g.connect(this.music);
     [1, 2].forEach((mult, i) => {

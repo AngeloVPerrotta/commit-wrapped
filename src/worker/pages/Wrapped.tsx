@@ -105,10 +105,11 @@ const Bind: FC<{ k: string; v: string; cls?: string }> = ({ k, v, cls }) => (
 
 const Cover: FC<ScreenProps & { stats: WrappedStats; isSample?: boolean }> = ({ m, t, stats, isSample }) => (
   <Screen k="cover">
-    <div class="cv-head">
-      <p class="st-kicker">{m.cover.kicker}</p>
-      {isSample ? <span class="sample-tag">{t.sample}</span> : null}
-    </div>
+    {isSample ? (
+      <div class="cv-head">
+        <span class="sample-tag">{t.sample}</span>
+      </div>
+    ) : null}
     <PixelNum text={String(m.year)} cls="cv-year" />
     <div class="cv-who">
       <Avatar url={stats.avatarUrl} login={stats.login} alt={t.cover.avatarAlt(stats.login)} size={88} eager cls="cv-avatar" />
@@ -124,7 +125,6 @@ const Cover: FC<ScreenProps & { stats: WrappedStats; isSample?: boolean }> = ({ 
         <span class="st-play" aria-hidden="true"></span>
         {t.cover.start}
       </a>
-      <p class="cv-note">{t.cover.music}</p>
       <p class="cv-disclaimer">{t.disclaimer}</p>
     </div>
   </Screen>
@@ -579,7 +579,7 @@ export const WrappedPage: FC<WrappedPageProps> = ({ lang, stats, origin, repoUrl
                     <i class="l1"></i>
                     <i class="l3"></i>
                   </span>
-                  <span class="st-handle">@{stats.login}</span>
+                  <span class="st-wordmark">Commit Wrapped</span>
                 </a>
                 {isSample ? <span class="sample-tag st-sample">{t.sample}</span> : null}
                 <span class="st-tools">
@@ -599,10 +599,6 @@ export const WrappedPage: FC<WrappedPageProps> = ({ lang, stats, origin, repoUrl
             <span aria-hidden="true">→</span>
           </button>
         </div>
-        <p class="st-keys">
-          <span>{t.ui.keys}</span>
-          <span>{t.disclaimer}</span>
-        </p>
         <p class="sr-only" aria-live="polite" data-live></p>
       </main>
     </Layout>

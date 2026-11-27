@@ -125,13 +125,11 @@ const es = {
       mute: 'Silenciar la música',
       close: 'Volver al inicio',
       position: (i: number, n: number) => `Pantalla ${i} de ${n}`,
-      keys: 'Flechas para moverte · espacio para pausar · M para la música',
     },
     cover: {
       kicker: (year: number) => `Commit Wrapped ${year}`,
       title: (year: number) => `Tu ${year} en GitHub`,
       start: 'Empezar',
-      music: 'Con música lo-fi. Puedes silenciarla cuando quieras.',
       avatarAlt: (login: string) => `Avatar de @${login}`,
     },
     year: {
@@ -394,13 +392,11 @@ const en: Strings = {
       mute: 'Mute music',
       close: 'Back to home',
       position: (i, n) => `Screen ${i} of ${n}`,
-      keys: 'Arrow keys to move · space to pause · M for music',
     },
     cover: {
       kicker: (year) => `Commit Wrapped ${year}`,
       title: (year) => `Your ${year} on GitHub`,
       start: 'Start',
-      music: 'Comes with lo-fi music. Mute it anytime.',
       avatarAlt: (login) => `@${login}'s avatar`,
     },
     year: {
