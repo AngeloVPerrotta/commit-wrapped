@@ -143,7 +143,10 @@ const STOPWORDS = new Set(
     'del las los una unos unas por para con sin sobre entre desde hasta hacia que qué como cómo cuando cuándo donde ' +
     'dónde quien quién cual cuál más menos muy pero porque pues este esta esto estos estas ese esa eso esos esas ' +
     'aquel aquella sus suyo suya nos les lo le la el en es son ser fue era han hay al ya no si sí tan también ' +
-    'todo toda todos todas otro otra otros otras mismo misma cada algo nada ante bajo según tras mis tus'
+    'todo toda todos todas otro otra otros otras mismo misma cada algo nada ante bajo según tras mis tus' +
+    // Prefijos de commits convencionales y verbos genéricos: dicen poco de la persona. «fix» ya tiene su propio contador.
+    ' feat feature features fix fixes fixed fixing chore chores docs doc refactor test tests testing build perf ' +
+    'style revert release bump deps update updates updated add added adds remove removed initial commit wip'
   ).split(/\s+/),
 );
 
@@ -159,7 +162,7 @@ export function topWord(titles: readonly string[], exclude: readonly string[] = 
       .replace(/\S+@\S+/g, ' ');
     const unique = new Set(text.match(/\p{L}[\p{L}\p{M}]*/gu) ?? []);
     for (const word of unique) {
-      if (word.length < 3 || STOPWORDS.has(word) || skip.has(word)) continue;
+      if (word.length < 3 || STOPWORDS.has(word) || skip.has(word) || PROFANITY.test(word)) continue;
       counts.set(word, (counts.get(word) ?? 0) + 1);
     }
   }

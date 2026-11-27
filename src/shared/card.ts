@@ -120,7 +120,7 @@ export function renderCard(data: CardData, lang: Lang, theme: CardTheme = 'light
     stat(46, t.streak, t.days(data.streak)),
     data.topLang ? stat(86, t.topLang, data.topLang.name, data.topLang.color) : '',
     stat(data.topLang ? 126 : 86, t.noTokens, String(data.noTokenDays)),
-    `<text x="${CARD_WIDTH - pad}" y="${CARD_HEIGHT - 12}" font-size="10" text-anchor="end" fill="${c.muted}">commitwrapped.xyz</text>`,
+    `<text x="${CARD_WIDTH - pad}" y="${CARD_HEIGHT - 12}" font-size="10" text-anchor="end" fill="${c.muted}">commitwrapped.xyz · ${escapeXml(t.madeBy)} angeloperrotta.com.ar</text>`,
     `</g></svg>`,
   ].join('');
 }

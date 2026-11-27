@@ -118,3 +118,22 @@ export const SAMPLE_WRAPPED: WrappedStats = {
   },
   weekHourUtc: SAMPLE_WEEK_HOUR_UTC,
 };
+
+/** El Wrapped de ejemplo con nombres y mensajes en el idioma de la página. */
+export function sampleWrappedFor(lang: 'es' | 'en'): WrappedStats {
+  if (lang === 'es') {
+    return {
+      ...SAMPLE_WRAPPED,
+      messages: { ...SAMPLE_WRAPPED.messages, honest: { ...SAMPLE_WRAPPED.messages.honest!, message: 'no sé qué hice pero funciona' } },
+    };
+  }
+  return {
+    ...SAMPLE_WRAPPED,
+    login: 'your-username',
+    topRepos: [
+      { name: 'your-username/payments-api', commits: 312 },
+      { name: 'your-username/dotfiles', commits: 88 },
+    ],
+    messages: { ...SAMPLE_WRAPPED.messages, honest: { ...SAMPLE_WRAPPED.messages.honest!, repo: 'your-username/payments-api' } },
+  };
+}

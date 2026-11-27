@@ -95,14 +95,17 @@ describe('lenguajes y repos', () => {
       { name: 'Shell', color: '#89e051', share: 0.143 },
     ]);
   });
-  it('con el token de la persona, el lenguaje de un repo privado suma (sin su nombre); se puede apagar', () => {
+  it('el lenguaje de un repo privado no aparece, ni siquiera con el token de la persona', () => {
     const repos = mainData({ withPrivate: true }).user!.contributionsCollection.commitContributionsByRepository;
-    expect(languageShares(repos).map((l) => [l.name, l.share])).toEqual([
-      ['TypeScript', 0.638],
-      ['Rust', 0.255],
-      ['Shell', 0.106],
-    ]);
-    expect(languageShares(repos, false).map((l) => l.name)).toEqual(['TypeScript', 'Shell']);
+    expect(languageShares(repos).map((l) => l.name)).toEqual(['TypeScript', 'Shell']);
+    expect(languageShares(repos, true).map((l) => l.name)).toEqual(['TypeScript', 'Rust', 'Shell']);
+  });
+  it('descarta colores que no son hex', () => {
+    const repos = mainData().user!.contributionsCollection.commitContributionsByRepository.map((r) => ({
+      ...r,
+      repository: { ...r.repository, primaryLanguage: r.repository.primaryLanguage && { ...r.repository.primaryLanguage, color: 'red;background:url(x)' } },
+    }));
+    expect(languageShares(repos).every((l) => l.color === null)).toBe(true);
   });
   it('los repos con más commits son solo públicos', () => {
     const repos = mainData({ withPrivate: true }).user!.contributionsCollection.commitContributionsByRepository;

@@ -116,7 +116,13 @@ describe('palabra más repetida', () => {
       'octo-dev octo-dev octo-dev',
       'octo-dev was here',
     ];
-    expect(topWord(titles, ['octo-dev', 'octo', 'dev'])).toBe('update');
+    // «update» es un verbo genérico y también queda afuera.
+    expect(topWord(titles, ['octo-dev', 'octo', 'dev'])).toBe('parser');
+  });
+  it('saltea prefijos convencionales y palabrotas', () => {
+    expect(topWord(['feat: login', 'feat: menu', 'fix: login', 'chore: deps'])).toBe('login');
+    expect(topWord(['fuck this bug', 'fuck tests', 'fucking CI'])).toBeNull();
+    expect(topWord(['mierda de login', 'arreglo esta mierda', 'otra mierda en login'])).toBe('login');
   });
   it('acepta palabras en español con tildes y quita las vacías', () => {
     expect(topWord(['arreglo del menú para móvil', 'menú más rápido para la versión móvil', 'el menú otra vez'])).toBe('menú');

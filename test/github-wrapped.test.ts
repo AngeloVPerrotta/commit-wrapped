@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WRAPPED_VERSION } from '../src/shared/wrapped';
 import type { Bindings } from '../src/worker/env';
-import { getWrapped, resetQuotaMemory } from '../src/worker/github';
+import { getWrapped, resetQuotaMemory, resetRequestMemory } from '../src/worker/github';
 import { createTestD1, type TestD1 } from './fixtures/d1';
 import {
   APP_TOKEN,
@@ -30,6 +30,7 @@ function mockGitHub(main: MainOptions = {}) {
 
 beforeEach(async () => {
   resetQuotaMemory();
+  resetRequestMemory();
   d1 = await createTestD1();
   env = { DB: d1.db, GITHUB_TOKEN: APP_TOKEN, SITE_ORIGIN: 'https://commitwrapped.xyz', AUTHOR_URL: '', REPO_URL: '' } as unknown as Bindings;
   logs = [];
@@ -198,6 +199,24 @@ describe('getWrapped cuando algo sale mal', () => {
     expect(await getWrapped(env, '-bad-', { now: NOW })).toEqual({ status: 'not_found' });
     expect(await getWrapped(env, 'a'.repeat(40), { now: NOW })).toEqual({ status: 'not_found' });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('recuerda los inexistentes por una hora para no gastar cuota', async () => {
+    const fetchMock = vi.fn(async () =>
+      json({ data: { rateLimit: { cost: 1, remaining: 4000, resetAt: '2026-11-27T16:00:00Z' }, viewer: null, user: null }, errors: [{ type: 'NOT_FOUND', path: ['user'] }] }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    for (let i = 0; i < 5; i++) expect(await getWrapped(env, 'Nadie-Existe', { now: NOW })).toEqual({ status: 'not_found' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await getWrapped(env, 'nadie-existe', { now: hoursLater(2) });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('une los pedidos públicos simultáneos del mismo login en un solo cálculo', async () => {
+    const mock = mockGitHub();
+    const results = await Promise.all([1, 2, 3, 4].map(() => getWrapped(env, 'octo-dev', { now: NOW })));
+    expect(results.every((r) => r.status === 'ok')).toBe(true);
+    expect(mock.calls.filter((c) => c.query.includes('query Wrapped'))).toHaveLength(1);
   });
 
   it('va a la fila si quedan menos de 200 puntos, y no vuelve a gastar hasta el reset', async () => {

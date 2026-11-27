@@ -1,8 +1,9 @@
 import { Hono, type Context } from 'hono';
 import { getCookie } from 'hono/cookie';
+import { secureHeaders } from 'hono/secure-headers';
 import { cardDataFromStats, renderCard, renderPlaceholderCard, type CardTheme } from '../shared/card';
 import { STRINGS, detectLang, isLang, normalizeLogin, type Lang } from '../shared/i18n';
-import { SAMPLE_WRAPPED } from '../shared/sample';
+import { SAMPLE_WRAPPED, sampleWrappedFor } from '../shared/sample';
 import { Landing } from './pages/Landing';
 import { Message } from './pages/Message';
 import { WrappedPage } from './pages/Wrapped';
@@ -16,13 +17,41 @@ type Ctx = Context<Env>;
 
 const app = new Hono<Env>();
 
-// www.commitwrapped.xyz → commitwrapped.xyz, conservando la ruta.
+// Encabezados de seguridad. La tarjeta del README tiene que poder mostrarse en otros sitios.
+app.use(
+  '*',
+  secureHeaders({
+    crossOriginResourcePolicy: 'cross-origin',
+    referrerPolicy: 'strict-origin-when-cross-origin',
+    xFrameOptions: 'DENY',
+    contentSecurityPolicy: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ['https://fonts.gstatic.com'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://avatars.githubusercontent.com', 'https://github.com'],
+      connectSrc: ["'self'"],
+      frameAncestors: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      objectSrc: ["'none'"],
+    },
+  }),
+);
+
+// www.commitwrapped.xyz → commitwrapped.xyz, y sin barra final (salvo /es/, /en/ y el formulario /es/u/).
 app.use('*', async (c, next) => {
   const url = new URL(c.req.url);
+  let changed = false;
   if (url.hostname.startsWith('www.')) {
     url.hostname = url.hostname.slice(4);
-    return c.redirect(url.toString(), 301);
+    changed = true;
   }
+  if (url.pathname.length > 1 && url.pathname.endsWith('/') && !/^\/e[sn]\/(u\/)?$/.test(url.pathname)) {
+    url.pathname = url.pathname.replace(/\/+$/, '');
+    changed = true;
+  }
+  if (changed) return c.redirect(url.toString(), 301);
   await next();
 });
 
@@ -51,8 +80,11 @@ app.get('/', (c) => {
 // El orden importa: la ruta con barra tiene que ir primero.
 app.get('/:lang{e[sn]}/', (c) => {
   const lang = c.req.param('lang') as Lang;
-  c.header('Cache-Control', 'public, max-age=300');
-  return c.html(<Landing lang={lang} {...pageProps(c)} />);
+  const reason = c.req.query('login');
+  const loginNotice =
+    reason === 'denied' || reason === 'state' || reason === 'exchange' ? reason : reason === 'config' || reason === 'unavailable' ? 'unavailable' : undefined;
+  c.header('Cache-Control', loginNotice ? 'no-store' : 'public, max-age=300');
+  return c.html(<Landing lang={lang} loginNotice={loginNotice} {...pageProps(c)} />);
 });
 
 app.get('/:lang{e[sn]}', (c) => c.redirect(`/${c.req.param('lang')}/`, 301));
@@ -62,7 +94,7 @@ app.get('/favicon.ico', (c) => c.redirect('/favicon.svg', 301));
 // Historia completa con datos de ejemplo, para diseñar y para mostrar.
 app.get('/:lang{e[sn]}/demo', (c) => {
   const lang = c.req.param('lang') as Lang;
-  return c.html(<WrappedPage lang={lang} stats={SAMPLE_WRAPPED} isSample {...pageProps(c)} />);
+  return c.html(<WrappedPage lang={lang} stats={sampleWrappedFor(lang)} isSample {...pageProps(c)} />);
 });
 
 // El formulario de la landing manda ?user=...; lo llevamos a la URL limpia.
@@ -101,7 +133,8 @@ app.get('/:lang{e[sn]}/u/:user', async (c) => {
 
   if (result.status === 'ok') {
     const cf = (c.req.raw as Request & { cf?: { timezone?: string } }).cf;
-    c.header('Cache-Control', 'public, max-age=300');
+    // Sin caché en el navegador: después de «Conectar» tiene que verse la versión nueva. La caché real está en D1.
+    c.header('Cache-Control', 'no-cache');
     return c.html(<WrappedPage lang={lang} stats={result.stats} tzOffset={tzOffsetOf(cf?.timezone)} {...pageProps(c)} />);
   }
   c.header('Cache-Control', 'no-store');
@@ -130,7 +163,8 @@ app.get('/card/:file{[^/]+\\.svg}', async (c) => {
   const theme: CardTheme = c.req.query('theme') === 'dark' ? 'dark' : 'light';
   const langParam = c.req.query('lang');
   const lang: Lang = isLang(langParam) ? langParam : 'en';
-  const headers = { 'Content-Type': 'image/svg+xml; charset=utf-8' };
+  // El SVG no ejecuta nada ni carga recursos externos.
+  const headers = { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'" };
   if (!login || login === 'tu-usuario' || login === 'your-username') {
     const sample = { ...SAMPLE_WRAPPED, login: login ?? 'tu-usuario' };
     return c.body(renderCard(cardDataFromStats(sample), lang, theme), 200, { ...headers, 'Cache-Control': 'public, max-age=86400' });
@@ -139,8 +173,8 @@ app.get('/card/:file{[^/]+\\.svg}', async (c) => {
   if (result.status === 'ok') {
     return c.body(renderCard(cardDataFromStats(result.stats), lang, theme), 200, { ...headers, 'Cache-Control': 'public, max-age=3600' });
   }
-  const status = result.status === 'not_found' ? 404 : 503;
-  return c.body(renderPlaceholderCard(theme), status, { ...headers, 'Cache-Control': 'public, max-age=300' });
+  // 200 a propósito: el proxy de imágenes de GitHub no muestra respuestas de error y el README quedaría roto.
+  return c.body(renderPlaceholderCard(theme), 200, { ...headers, 'Cache-Control': 'public, max-age=300' });
 });
 
 // Datos crudos del Wrapped (los usa la historia para refrescar y sirve para depurar).

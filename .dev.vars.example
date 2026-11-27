@@ -1,12 +1,14 @@
-# Copiá este archivo como .dev.vars (no se versiona) y completá los valores.
+# Copia este archivo como .dev.vars (no se versiona) y completa los valores.
 
 # Token fine-grained de GitHub para leer datos públicos.
 # github.com/settings/personal-access-tokens/new → "Public repositories (read-only)", sin otros permisos.
 GITHUB_TOKEN=
 
-# App OAuth para «Conectar con GitHub» en local.
-# github.com/settings/developers → New OAuth App
-#   Homepage URL: http://127.0.0.1:8787
-#   Authorization callback URL: http://127.0.0.1:8787/auth/github/callback
+# App OAuth para «Conectar con GitHub».
+# github.com/settings/developers → New OAuth App, con este redirect URI:
+#   http://127.0.0.1:8787/auth/github/callback
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
+
+# En local, que el login vuelva a 127.0.0.1 (wrangler dev reescribe el host al dominio de producción).
+SITE_ORIGIN=http://127.0.0.1:8787

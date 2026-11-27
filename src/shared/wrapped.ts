@@ -1,8 +1,9 @@
 // Formato de las estadísticas de un Wrapped. Es el contrato entre la capa de datos (src/worker/github),
 // la historia (src/client), la tarjeta del README y las imágenes para compartir.
-// Si cambia de forma, subí WRAPPED_VERSION: la caché vieja se descarta sola.
+// Si cambia de forma, hay que subir WRAPPED_VERSION: la caché vieja se descarta sola.
 
-export const WRAPPED_VERSION = 1 as const;
+// v2: sin lenguajes de repos privados y sin prefijos convencionales en la palabra favorita.
+export const WRAPPED_VERSION = 2 as const;
 
 export interface LanguageShare {
   name: string;

@@ -8,8 +8,15 @@ import type { YearRange } from './year';
 const TOP_LANGUAGES = 3;
 const TOP_REPOS = 5;
 const CREW_SIZE = 3;
-/** Los lenguajes cuentan commits de repos privados: es solo una proporción, sin nombres de repos. */
-const LANGUAGES_INCLUDE_PRIVATE = true;
+/**
+ * Los lenguajes salen solo de repos públicos: el Wrapped privado se ve en el link público,
+ * y el lenguaje de un repo privado ya es un dato sobre su contenido.
+ */
+const LANGUAGES_INCLUDE_PRIVATE = false;
+
+/** Colores de Linguist: solo hex, para que nada raro termine en un atributo `style`. */
+const validColor = (color: string | null | undefined): string | null =>
+  color && /^#[0-9a-f]{3,8}$/i.test(color) ? color : null;
 
 /** Un valor por día del año; los días posteriores a `through` quedan en 0. */
 export function buildDays(calendar: ContributionsCollection['contributionCalendar'], range: YearRange): number[] {
@@ -67,7 +74,7 @@ export function languageShares(repos: readonly RepoContributions[], includePriva
     const lang = item?.repository?.primaryLanguage;
     const commits = item?.contributions?.totalCount ?? 0;
     if (!lang?.name || commits <= 0 || (item.repository.isPrivate && !includePrivate)) continue;
-    const entry = byName.get(lang.name) ?? { color: lang.color ?? null, commits: 0 };
+    const entry = byName.get(lang.name) ?? { color: validColor(lang.color), commits: 0 };
     entry.commits += commits;
     byName.set(lang.name, entry);
     total += commits;

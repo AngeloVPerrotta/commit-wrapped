@@ -33,7 +33,8 @@ En la PowerShell de esta máquina los `.ps1` están bloqueados: usar `npm.cmd` e
 - **Humor:** nos reímos de los hábitos, nunca de la persona. Nada explícito, nada de humor negro. Los chistes salen de un banco escrito a mano; la IA no inventa chistes.
 - **Privacidad:** con login, de lo privado solo mostramos cantidades. Nunca nombres de repos privados ni código. Nunca guardar ni registrar tokens.
 - **Estrellas:** se pide la estrella al repo, pero nunca como requisito para ver o compartir un Wrapped.
-- **Marca:** «Commit Wrapped» es el nombre. «GitHub Wrapped 2026» solo como descripción. Siempre visible: «No afiliado a GitHub, Inc.».
+- **Marca:** «Commit Wrapped» es el nombre. «GitHub Wrapped 2026» solo como descripción. «No afiliado a GitHub, Inc.» visible en el pie de cada página, en la portada y en el cierre de la historia, y en cada imagen compartida.
+- **Privacidad (detalle):** el Wrapped calculado con login se ve en el link público, así que de lo privado solo entran cantidades totales: ni nombres de repos, ni mensajes, ni lenguajes, ni colaboradores.
 - **Firma:** «Hecho por angeloperrotta.com.ar» en el cierre de la historia y en cada imagen compartida, con parámetros UTM.
 
 ## Diseño

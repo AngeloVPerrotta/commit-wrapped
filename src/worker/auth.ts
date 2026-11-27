@@ -65,6 +65,7 @@ export async function finishOAuth(c: Ctx, origin: string, fallbackLang: Lang): P
   const code = c.req.query('code') ?? '';
   if (!expected || !state || !safeEqual(state, expected) || !code) return { ok: false, reason: 'state', lang };
 
+  let token: string | undefined;
   try {
     const exchange = await fetch('https://github.com/login/oauth/access_token', {
       method: 'POST',
@@ -77,7 +78,7 @@ export async function finishOAuth(c: Ctx, origin: string, fallbackLang: Lang): P
       }),
     });
     const body = (await exchange.json()) as { access_token?: string; scope?: string };
-    const token = body.access_token;
+    token = body.access_token;
     if (!exchange.ok || !token) return { ok: false, reason: 'exchange', lang };
 
     const me = await fetch('https://api.github.com/user', {
@@ -90,6 +91,8 @@ export async function finishOAuth(c: Ctx, origin: string, fallbackLang: Lang): P
     }
     return { ok: true, token, login: user.login, lang };
   } catch {
+    // Si la red falló después de obtener el token, igual lo revocamos.
+    if (token) await revokeToken(c.env, token);
     return { ok: false, reason: 'exchange', lang };
   }
 }

@@ -13,6 +13,8 @@ interface LandingProps {
   origin: string;
   repoUrl: string;
   authorUrl: string;
+  /** Motivo por el que «Conectar con GitHub» no se completó, si vuelve con ?login=… */
+  loginNotice?: 'denied' | 'state' | 'exchange' | 'unavailable';
 }
 
 const FEATURE_PATTERNS: Record<string, string> = {
@@ -121,7 +123,7 @@ const Phone: FC<{ lang: Lang }> = ({ lang }) => {
   );
 };
 
-export const Landing: FC<LandingProps> = ({ lang, origin, repoUrl, authorUrl }) => {
+export const Landing: FC<LandingProps> = ({ lang, origin, repoUrl, authorUrl, loginNotice }) => {
   const s = STRINGS[lang];
   const canonical = `${origin}/${lang}/`;
   const card = renderCard(
@@ -210,6 +212,11 @@ export const Landing: FC<LandingProps> = ({ lang, origin, repoUrl, authorUrl }) 
               </h1>
               <p class="lead">{s.hero.sub}</p>
 
+              {loginNotice ? (
+                <p class="login-notice" role="status">
+                  {s.hero.loginNotice[loginNotice]}
+                </p>
+              ) : null}
               <form class="start" action={`/${lang}/u/`} method="get" novalidate>
                 <label class="field-label" for="user">
                   {s.hero.inputLabel}

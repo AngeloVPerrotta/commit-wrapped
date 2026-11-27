@@ -60,7 +60,48 @@ function rememberQuota(source: WrappedStats['source'], rate: RateLimit | null | 
 /** Solo eventos fijos: nunca el token, el login ni respuestas de GitHub. */
 const log = (event: string) => console.warn(`[github] ${event}`);
 
+// Por isolate: usuarios inexistentes recientes y cálculos en curso, para no gastar cuota de más.
+const NOT_FOUND_TTL_MS = 60 * 60 * 1000;
+const MAX_REMEMBERED = 5000;
+const notFoundUntil = new Map<string, number>();
+const inflight = new Map<string, Promise<WrappedResult>>();
+
+/** Solo para tests. */
+export function resetRequestMemory(): void {
+  notFoundUntil.clear();
+  inflight.clear();
+}
+
+/**
+ * Igual que `computeWrapped`, pero recuerda los inexistentes por una hora y une los pedidos
+ * públicos simultáneos del mismo login en un solo cálculo.
+ */
 export async function getWrapped(env: Bindings, login: string, opts: GetWrappedOptions = {}): Promise<WrappedResult> {
+  const key = login.toLowerCase();
+  const now = (opts.now ?? new Date()).getTime();
+  if (!opts.token && (notFoundUntil.get(key) ?? 0) > now) return { status: 'not_found' };
+  if (opts.token || opts.force) return remember(key, now, await computeWrapped(env, login, opts));
+
+  const running = inflight.get(key);
+  if (running) return running;
+  const job = computeWrapped(env, login, opts)
+    .then((result) => remember(key, now, result))
+    .finally(() => inflight.delete(key));
+  inflight.set(key, job);
+  return job;
+}
+
+function remember(key: string, now: number, result: WrappedResult): WrappedResult {
+  if (result.status === 'not_found') {
+    if (notFoundUntil.size >= MAX_REMEMBERED) notFoundUntil.clear();
+    notFoundUntil.set(key, now + NOT_FOUND_TTL_MS);
+  } else if (result.status === 'ok') {
+    notFoundUntil.delete(key);
+  }
+  return result;
+}
+
+async function computeWrapped(env: Bindings, login: string, opts: GetWrappedOptions = {}): Promise<WrappedResult> {
   const now = opts.now ?? new Date();
   if (!LOGIN.test(login)) return { status: 'not_found' };
   const source: WrappedStats['source'] = opts.token ? 'private' : 'public';

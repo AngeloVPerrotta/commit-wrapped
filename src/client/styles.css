@@ -18,7 +18,7 @@
   --accent-ink: #ffffff;
   --focus: #0969da;
   --danger: #cf222e;
-  --warm: #bf8700;
+  --warm: #9a6700;
   --shadow: 31, 35, 40;
 
   --f-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
@@ -2446,5 +2446,18 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+
+/* Aviso cuando «Conectar con GitHub» no se completó */
+.login-notice {
+  max-width: 590px;
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--warm);
+  border-radius: 10px;
+  background: var(--paper-2);
+  font-size: 15px;
 }
 
