@@ -1,0 +1,32 @@
+{
+  "name": "commit-wrapped",
+  "version": "0.1.0",
+  "description": "Tu año en GitHub como una historia para compartir. Your GitHub year as a shareable story.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Angelo Perrotta (https://angeloperrotta.com.ar)",
+  "scripts": {
+    "dev": "concurrently -k -n client,worker -c green,cyan \"vite build --watch\" \"wrangler dev --port 8787\"",
+    "build": "vite build",
+    "deploy": "vite build && wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.client.json",
+    "db:migrate:local": "wrangler d1 migrations apply commit-wrapped --local"
+  },
+  "dependencies": {
+    "hono": "^4.13.22"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261125.1",
+    "concurrently": "^10.0.7",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.168.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261123.1": true
+  }
+}
