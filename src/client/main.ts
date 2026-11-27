@@ -2,6 +2,7 @@ import './styles.css';
 import { normalizeLogin } from '../shared/login';
 import { initDemo } from './demo';
 import { initHero } from './hero';
+import { initStory } from './story';
 
 interface ClientData {
   lang: 'es' | 'en';
@@ -30,6 +31,9 @@ if (heroCanvas) initHero(heroCanvas);
 
 const demo = document.querySelector<HTMLElement>('[data-demo]');
 if (demo) initDemo(demo, lang);
+
+// Import estático a propósito: `wrangler dev` no sirve chunks nuevos hasta reiniciarse.
+if (document.body.dataset.page === 'wrapped') initStory();
 
 const form = document.querySelector<HTMLFormElement>('form.start');
 const input = form?.querySelector<HTMLInputElement>('input[name="user"]');

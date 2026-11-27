@@ -72,12 +72,55 @@ app.get('/:lang{e[sn]}/u/', (c) => {
   return c.redirect(login ? `/${lang}/u/${login}` : `/${lang}/`, 302);
 });
 
-app.get('/:lang{e[sn]}/u/:user', (c) => {
+/** Desfase horario de una zona IANA, como `getTimezoneOffset()` (UTC−3 → 180). */
+function tzOffsetOf(timeZone: string | undefined, at = new Date()): number | undefined {
+  if (!timeZone) return undefined;
+  try {
+    const part = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'shortOffset' })
+      .formatToParts(at)
+      .find((p) => p.type === 'timeZoneName')?.value;
+    const match = /GMT([+-])(\d{1,2})(?::(\d{2}))?/.exec(part ?? '');
+    if (!match) return 0;
+    const minutes = Number(match[2]) * 60 + Number(match[3] ?? 0);
+    return match[1] === '+' ? -minutes : minutes;
+  } catch {
+    return undefined;
+  }
+}
+
+app.get('/:lang{e[sn]}/u/:user', async (c) => {
   const lang = c.req.param('lang') as Lang;
-  const login = normalizeLogin(c.req.param('user'));
+  const raw = c.req.param('user');
+  const login = normalizeLogin(raw);
   if (!login) return c.redirect(`/${lang}/`, 302);
-  const s = STRINGS[lang].soon;
-  return c.html(<Message lang={lang} title={s.title(login)} body={s.body} back={s.back} path={`/${lang}/u/${login}`} {...pageProps(c)} />);
+  if (login !== raw) return c.redirect(`/${lang}/u/${login}`, 301);
+
+  const path = `/${lang}/u/${login}`;
+  const s = STRINGS[lang].state;
+  const result = await getWrapped(c.env, login);
+
+  if (result.status === 'ok') {
+    const cf = (c.req.raw as Request & { cf?: { timezone?: string } }).cf;
+    c.header('Cache-Control', 'public, max-age=300');
+    return c.html(<WrappedPage lang={lang} stats={result.stats} tzOffset={tzOffsetOf(cf?.timezone)} {...pageProps(c)} />);
+  }
+  c.header('Cache-Control', 'no-store');
+  if (result.status === 'not_found') {
+    return c.html(<Message lang={lang} title={s.missingTitle(login)} body={s.missingBody} back={s.back} path={path} {...pageProps(c)} />, 404);
+  }
+  if (result.status === 'queued') {
+    const seconds = Math.max(30, result.retryAfter);
+    c.header('Refresh', String(seconds));
+    c.header('Retry-After', String(seconds));
+    return c.html(
+      <Message lang={lang} title={s.queuedTitle} body={s.queuedBody(Math.ceil(seconds / 60))} back={s.back} path={path} {...pageProps(c)} />,
+      503,
+    );
+  }
+  return c.html(
+    <Message lang={lang} title={s.errorTitle} body={s.errorBody} back={s.back} action={{ label: s.retry, href: path }} path={path} {...pageProps(c)} />,
+    503,
+  );
 });
 
 // Tarjeta para el README con los datos reales (públicos) de la persona.
