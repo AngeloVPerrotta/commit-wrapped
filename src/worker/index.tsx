@@ -4,6 +4,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { cardDataFromStats, renderCard, renderPlaceholderCard, type CardTheme } from '../shared/card';
 import { STRINGS, detectLang, isLang, normalizeLogin, type Lang } from '../shared/i18n';
 import { SAMPLE_WRAPPED, sampleWrappedFor } from '../shared/sample';
+import { ogUrlWithSource } from '../shared/share';
 import { Landing } from './pages/Landing';
 import { Message } from './pages/Message';
 import { WrappedPage } from './pages/Wrapped';
@@ -135,7 +136,8 @@ app.get('/:lang{e[sn]}/u/:user', async (c) => {
     const cf = (c.req.raw as Request & { cf?: { timezone?: string } }).cf;
     // Sin caché en el navegador: después de «Conectar» tiene que verse la versión nueva. La caché real está en D1.
     c.header('Cache-Control', 'no-cache');
-    return c.html(<WrappedPage lang={lang} stats={result.stats} tzOffset={tzOffsetOf(cf?.timezone)} {...pageProps(c)} />);
+    const ogUrl = ogUrlWithSource(`${originOf(c)}${path}`, c.req.query('utm_source'), c.req.query('utm_medium'));
+    return c.html(<WrappedPage lang={lang} stats={result.stats} tzOffset={tzOffsetOf(cf?.timezone)} ogUrl={ogUrl} {...pageProps(c)} />);
   }
   c.header('Cache-Control', 'no-store');
   if (result.status === 'not_found') {
