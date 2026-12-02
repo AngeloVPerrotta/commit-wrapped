@@ -23,7 +23,9 @@
   "vars": {
     "SITE_ORIGIN": "https://commitwrapped.xyz",
     "AUTHOR_URL": "https://angeloperrotta.com.ar",
-    "REPO_URL": "https://github.com/AngeloVPerrotta/commit-wrapped"
+    "REPO_URL": "https://github.com/AngeloVPerrotta/commit-wrapped",
+    // El Client ID de la app OAuth es público; el secreto va con `wrangler secret put GITHUB_CLIENT_SECRET`.
+    "GITHUB_CLIENT_ID": "Ov23liB8i1AndswhLsoG"
   },
   "observability": { "enabled": true }
 }
