@@ -107,6 +107,21 @@ const es = {
     invite: 'Haz el tuyo:',
     inviteAfterLink: 'Haz el tuyo en Commit Wrapped.',
   },
+  /** Imágenes para compartir (Open Graph e historias). */
+  og: {
+    contributions: (n: number): string => (n === 1 ? 'contribución en GitHub' : 'contribuciones en GitHub'),
+    topLang: 'Lenguaje',
+    streak: 'Racha',
+    noTokens: 'Días sin tokens',
+    busiest: 'Día más activo',
+    days: (n: number, count: string) => (n === 1 ? '1 día' : `${count} días`),
+    madeBy: 'Hecho por',
+    disclaimer: 'No afiliado a GitHub, Inc.',
+    tagline: 'Tu año en GitHub, contado como una historia.',
+    sub: 'Tu GitHub Wrapped 2026: gratis, en español y listo para compartir.',
+    firstHalf: 'Enero a junio',
+    secondHalf: 'Julio a diciembre',
+  },
   faq: {
     title: 'Preguntas frecuentes',
     items: [
@@ -395,6 +410,20 @@ const en: Strings = {
     crew: (list) => `My crew this year: ${list}. Seen yours yet?`,
     invite: 'Make yours:',
     inviteAfterLink: 'Make yours on Commit Wrapped.',
+  },
+  og: {
+    contributions: (n) => (n === 1 ? 'contribution on GitHub' : 'contributions on GitHub'),
+    topLang: 'Language',
+    streak: 'Streak',
+    noTokens: 'Out-of-tokens days',
+    busiest: 'Busiest day',
+    days: (n, count) => (n === 1 ? '1 day' : `${count} days`),
+    madeBy: 'Made by',
+    disclaimer: 'Not affiliated with GitHub, Inc.',
+    tagline: 'Your year on GitHub, told as a story.',
+    sub: 'Your GitHub Wrapped 2026: free and ready to share.',
+    firstHalf: 'January to June',
+    secondHalf: 'July to December',
   },
   faq: {
     title: 'Questions',
