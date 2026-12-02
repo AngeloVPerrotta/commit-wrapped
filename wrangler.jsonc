@@ -4,6 +4,8 @@
   "main": "src/worker/index.tsx",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Fuentes de las imágenes para compartir (src/worker/og): se importan como datos binarios.
+  "rules": [{ "type": "Data", "globs": ["**/*.woff"], "fallthrough": true }],
   // Dominio propio. Cloudflare crea los registros DNS al publicar; www redirige al dominio principal.
   "routes": [
     { "pattern": "commitwrapped.xyz", "custom_domain": true },

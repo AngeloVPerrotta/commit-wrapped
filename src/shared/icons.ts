@@ -12,9 +12,29 @@ export const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
+const BRAND_BACKING: Partial<Record<IconName, string>> = {
+  linkedin: '<rect x="1.5" y="1.5" width="21" height="21" rx="1" fill="#fff"/>',
+  telegram: '<circle cx="12" cy="12" r="10" fill="#fff"/>',
+};
+
+/** Íconos de interfaz (no son marcas): trazos de 2 px sobre una grilla de 24. */
+const UI_ICONS = {
+  link: '<path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4"/>',
+  download: '<path d="M12 3.5v11.5"/><path d="m7 10.5 5 5 5-5"/><path d="M4.5 20.5h15"/>',
+} as const;
+
+export type UiIconName = keyof typeof UI_ICONS;
+
+export function uiIconSvg(name: UiIconName, size = 20): string {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${UI_ICONS[name]}</svg>`;
+}
+
 /** Ícono como SVG en línea. `color` = "brand" usa el color oficial; si no, hereda el color del texto. */
 export function iconSvg(name: IconName, size = 20, color: 'brand' | 'current' = 'current'): string {
   const icon = ICONS[name];
   const fill = color === 'brand' ? `#${icon.hex}` : 'currentColor';
-  return `<svg role="img" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}"><path d="${icon.path}"/></svg>`;
+  // En color de marca, el «in» de LinkedIn y el avión de Telegram son blancos (en el path son huecos).
+  const backing = color === 'brand' ? (BRAND_BACKING[name] ?? '') : '';
+  return `<svg role="img" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}">${backing}<path d="${icon.path}"/></svg>`;
 }
+

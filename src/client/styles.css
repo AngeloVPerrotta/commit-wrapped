@@ -2052,6 +2052,71 @@ h2 {
   color: var(--ink);
   text-underline-offset: 0.6cqw;
 }
+/* Compartir: botones redondos con el logo de cada red en su color oficial */
+.sh {
+  display: grid;
+  justify-items: center;
+  gap: 1.8cqw;
+  width: 100%;
+}
+.sh-label {
+  min-height: 1.25em;
+  margin: 0;
+  font: 400 max(10px, 2.8cqw) / 1.25 var(--f-pixel);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sh-label.is-ok {
+  color: var(--accent);
+}
+.sh-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.7cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sh-btn {
+  display: grid;
+  place-items: center;
+  width: clamp(36px, 10.4cqw, 54px);
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper-2, var(--paper));
+  color: var(--ink);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.sh-btn svg {
+  width: 46%;
+  height: 46%;
+}
+.sh-btn:hover {
+  border-color: var(--ink);
+}
+.sh-btn:active {
+  transform: scale(0.94);
+}
+.sh-btn[aria-busy='true'] {
+  opacity: 0.55;
+  cursor: progress;
+}
+/* El logo de X va en negro o en blanco según el fondo, como piden sus guías de marca. */
+.sh-x svg {
+  fill: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-btn {
+    transition: none;
+  }
+  .sh-btn:active {
+    transform: none;
+  }
+}
+
 .cr-actions {
   display: flex;
   flex-wrap: wrap;

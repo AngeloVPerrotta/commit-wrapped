@@ -1,6 +1,16 @@
 // Textos de la interfaz. Cada idioma se escribe por separado, no se traduce del otro.
 // Español: neutro para Latinoamérica y España, con tuteo y sin modismos regionales.
 
+/** Datos ya formateados para el texto del post. */
+export interface SharePostData {
+  year: number;
+  total: string;
+  totalN: number;
+  lang: string | null;
+  tokens: string;
+  tokensN: number;
+}
+
 export const LANGS = ['es', 'en'] as const;
 export type Lang = (typeof LANGS)[number];
 export const isLang = (value: string | null | undefined): value is Lang => value === 'es' || value === 'en';
@@ -74,6 +84,43 @@ const es = {
   share: {
     title: 'Compártelo donde quieras',
     body: 'Cada red recibe su formato: historia vertical, post para el feed o link con vista previa.',
+    /** Fila de botones en el cierre de la historia. */
+    label: 'Compártelo',
+    on: (network: string) => `Compartir en ${network}`,
+    stories: 'Compartir en historias',
+    copy: 'Copiar link',
+    copied: 'Link copiado',
+    copyFailed: 'No se pudo copiar. Mantén presionado el botón para copiar el link.',
+    download: 'Descargar imagen',
+    preparing: 'Preparando la imagen…',
+    /** Texto del post. Se arma con los datos de la persona; el link va aparte. */
+    post: (d: SharePostData): string => {
+      const contrib = `${d.total} ${d.totalN === 1 ? 'contribución' : 'contribuciones'}`;
+      const tokens = d.tokensN === 0 ? 'cero días sin tokens' : `${d.tokens} ${d.tokensN === 1 ? 'día' : 'días'} sin tokens`;
+      return d.lang
+        ? `Mi ${d.year} en GitHub: ${contrib}, ${d.lang} como lenguaje principal y ${tokens}`
+        : `Mi ${d.year} en GitHub: ${contrib} y ${tokens}`;
+    },
+    postEmpty: (year: number) => `Mi ${year} en GitHub, contado como una historia.`,
+    postSample: 'Así se ve un año en GitHub contado como una historia.',
+    crew: (list: string, n: number) => (n === 1 ? `Mi crew del año: ${list}. ¿Ya viste el tuyo?` : `Mi crew del año: ${list}. ¿Ya vieron el suyo?`),
+    invite: 'Haz el tuyo:',
+    inviteAfterLink: 'Haz el tuyo en Commit Wrapped.',
+  },
+  /** Imágenes para compartir (Open Graph e historias). */
+  og: {
+    contributions: (n: number): string => (n === 1 ? 'contribución en GitHub' : 'contribuciones en GitHub'),
+    topLang: 'Lenguaje',
+    streak: 'Racha',
+    noTokens: 'Días sin tokens',
+    busiest: 'Día más activo',
+    days: (n: number, count: string) => (n === 1 ? '1 día' : `${count} días`),
+    madeBy: 'Hecho por',
+    disclaimer: 'No afiliado a GitHub, Inc.',
+    tagline: 'Tu año en GitHub, contado como una historia.',
+    sub: 'Tu GitHub Wrapped 2026: gratis, en español y listo para compartir.',
+    firstHalf: 'Enero a junio',
+    secondHalf: 'Julio a diciembre',
   },
   faq: {
     title: 'Preguntas frecuentes',
@@ -343,6 +390,40 @@ const en: Strings = {
   share: {
     title: 'Share it anywhere',
     body: 'Every network gets its own format: a vertical story, a feed post or a link with a preview.',
+    label: 'Share it',
+    on: (network) => `Share on ${network}`,
+    stories: 'Share to stories',
+    copy: 'Copy link',
+    copied: 'Link copied',
+    copyFailed: "Couldn't copy. Long-press the button to copy the link.",
+    download: 'Download image',
+    preparing: 'Getting the image ready…',
+    post: (d) => {
+      const contrib = `${d.total} ${d.totalN === 1 ? 'contribution' : 'contributions'}`;
+      const tokens = d.tokensN === 0 ? 'zero days out of tokens' : `${d.tokens} ${d.tokensN === 1 ? 'day' : 'days'} out of tokens`;
+      return d.lang
+        ? `My ${d.year} on GitHub: ${contrib}, mostly ${d.lang}, and ${tokens}`
+        : `My ${d.year} on GitHub: ${contrib} and ${tokens}`;
+    },
+    postEmpty: (year) => `My ${year} on GitHub, told as a story.`,
+    postSample: 'This is what a year on GitHub looks like as a story.',
+    crew: (list) => `My crew this year: ${list}. Seen yours yet?`,
+    invite: 'Make yours:',
+    inviteAfterLink: 'Make yours on Commit Wrapped.',
+  },
+  og: {
+    contributions: (n) => (n === 1 ? 'contribution on GitHub' : 'contributions on GitHub'),
+    topLang: 'Language',
+    streak: 'Streak',
+    noTokens: 'Out-of-tokens days',
+    busiest: 'Busiest day',
+    days: (n, count) => (n === 1 ? '1 day' : `${count} days`),
+    madeBy: 'Made by',
+    disclaimer: 'Not affiliated with GitHub, Inc.',
+    tagline: 'Your year on GitHub, told as a story.',
+    sub: 'Your GitHub Wrapped 2026: free and ready to share.',
+    firstHalf: 'January to June',
+    secondHalf: 'July to December',
   },
   faq: {
     title: 'Questions',

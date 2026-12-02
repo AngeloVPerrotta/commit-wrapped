@@ -2,6 +2,7 @@ import './styles.css';
 import { normalizeLogin } from '../shared/login';
 import { initDemo } from './demo';
 import { initHero } from './hero';
+import { initShare } from './share';
 import { initStory } from './story';
 
 interface ClientData {
@@ -33,7 +34,10 @@ const demo = document.querySelector<HTMLElement>('[data-demo]');
 if (demo) initDemo(demo, lang);
 
 // Import estático a propósito: `wrangler dev` no sirve chunks nuevos hasta reiniciarse.
-if (document.body.dataset.page === 'wrapped') initStory();
+if (document.body.dataset.page === 'wrapped') {
+  initStory();
+  initShare();
+}
 
 const form = document.querySelector<HTMLFormElement>('form.start');
 const input = form?.querySelector<HTMLInputElement>('input[name="user"]');

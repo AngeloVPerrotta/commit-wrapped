@@ -3,9 +3,11 @@ import { raw } from 'hono/html';
 import { STRINGS, type Lang } from '../../shared/i18n';
 import { iconSvg } from '../../shared/icons';
 import { pixelOn, pixelWidth } from '../../shared/pixelfont';
+import { ogVersion, shareLinks, type ShareLinks } from '../../shared/share';
 import { SCREEN_MS, SCREEN_TONE, buildStory, identicon, type ScreenKey, type StoryModel } from '../../shared/story';
 import type { WrappedStats } from '../../shared/wrapped';
 import { Layout } from './Layout';
+import { ShareRow } from './Share';
 
 export interface WrappedPageProps {
   lang: Lang;
@@ -20,6 +22,8 @@ export interface WrappedPageProps {
    * El navegador vuelve a calcular las horas con la zona de quien mira.
    */
   tzOffset?: number;
+  /** og:url con la red de origen (utm_source) si la visita llegó desde un link compartido. */
+  ogUrl?: string;
 }
 
 type T = (typeof STRINGS)[Lang]['story'];
@@ -453,7 +457,7 @@ const Empty: FC<ScreenProps & { lang: Lang }> = ({ m, t, lang }) => (
   </Screen>
 );
 
-const Credits: FC<ScreenProps & { lang: Lang; repoUrl: string; authorUrl: string }> = ({ m, t, lang, repoUrl, authorUrl }) => {
+const Credits: FC<ScreenProps & { lang: Lang; repoUrl: string; authorUrl: string; links: ShareLinks }> = ({ m, t, lang, repoUrl, authorUrl, links }) => {
   const c = t.credits;
   const host = authorUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
   return (
@@ -479,7 +483,7 @@ const Credits: FC<ScreenProps & { lang: Lang; repoUrl: string; authorUrl: string
             {host}
           </a>
         </p>
-        <div data-share></div>
+        <ShareRow lang={lang} links={links} />
         <div class="cr-actions">
           <a class="cr-star" href={repoUrl} rel="noopener">
             {raw(iconSvg('github', 18))}
@@ -511,10 +515,12 @@ const ICONS = {
     '<svg viewBox="0 0 20 16" width="20" height="16" aria-hidden="true"><path d="M1 5.5h3L8 2v12L4 10.5H1z"/><g class="i-eq"><rect x="11" y="6" width="2" height="4" rx="1"/><rect x="14.5" y="3.5" width="2" height="9" rx="1"/><rect x="18" y="5" width="2" height="6" rx="1"/></g><g class="i-off"><path d="M11.5 5.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></g></svg>',
 };
 
-export const WrappedPage: FC<WrappedPageProps> = ({ lang, stats, origin, repoUrl, authorUrl, isSample, tzOffset }) => {
+export const WrappedPage: FC<WrappedPageProps> = ({ lang, stats, origin, repoUrl, authorUrl, isSample, tzOffset, ogUrl }) => {
   const s = STRINGS[lang];
   const t = s.story;
   const m = buildStory(stats, lang, { offsetMinutes: tzOffset ?? 0 });
+  const links = shareLinks({ origin, lang, stats, isSample });
+  const ogImage = isSample ? `${origin}/og/default.png?lang=${lang}` : `${origin}/og/${encodeURIComponent(stats.login)}.png?lang=${lang}&v=${ogVersion(stats)}`;
   const screen = (k: ScreenKey) => {
     switch (k) {
       case 'cover':
@@ -542,7 +548,7 @@ export const WrappedPage: FC<WrappedPageProps> = ({ lang, stats, origin, repoUrl
       case 'empty':
         return <Empty m={m} t={t} lang={lang} />;
       case 'credits':
-        return <Credits m={m} t={t} lang={lang} repoUrl={repoUrl} authorUrl={authorUrl} />;
+        return <Credits m={m} t={t} lang={lang} repoUrl={repoUrl} authorUrl={authorUrl} links={links} />;
     }
   };
 
@@ -553,6 +559,9 @@ export const WrappedPage: FC<WrappedPageProps> = ({ lang, stats, origin, repoUrl
       title={`@${stats.login} · Commit Wrapped ${stats.year}`}
       description={s.meta.description}
       canonical={`${origin}/${lang}/u/${stats.login}`}
+      ogUrl={ogUrl}
+      ogImage={ogImage}
+      ogImageAlt={t.ui.label(stats.login, stats.year)}
       page="wrapped"
       noindex={isSample}
       clientData={{ lang, stats }}
