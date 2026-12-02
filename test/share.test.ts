@@ -59,6 +59,14 @@ describe('texto del post', () => {
     expect(text).toContain('Make yours:');
   });
 
+  it('WhatsApp va sin emojis (wa.me los rompe al redirigir); X y Telegram llevan el cuadradito', () => {
+    const astral = /[\u{10000}-\u{10FFFF}]/u;
+    expect(shareText(stats, 'es', 'whatsapp')).not.toMatch(astral);
+    expect(decodeURIComponent(shareLinks({ origin, lang: 'en', stats }).whatsapp)).not.toMatch(astral);
+    expect(shareText(stats, 'es', 'x')).toContain('🟩');
+    expect(shareText(stats, 'en', 'telegram')).toContain('🟩');
+  });
+
   it('no etiqueta con @ a la crew (en X podrían ser otras personas)', () => {
     expect(shareText(stats, 'es', 'x')).not.toMatch(/@\w/);
   });

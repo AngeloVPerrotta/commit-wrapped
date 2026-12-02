@@ -7,6 +7,9 @@ export type ShareNetwork = 'x' | 'linkedin' | 'whatsapp' | 'telegram' | 'link';
 /** Valores de utm_source que aceptamos en og:url (el resto se descarta). */
 export const SHARE_SOURCES: readonly ShareNetwork[] = ['x', 'linkedin', 'whatsapp', 'telegram', 'link'];
 
+/** El cuadradito verde de contribución, al final del resumen. */
+const MARK = ' 🟩';
+
 /** Límite de X: 280, con cada link contado como 23 y los emojis como 2. */
 const X_LIMIT = 280;
 const X_LINK = 23;
@@ -60,10 +63,12 @@ export function shareTextParts(stats: WrappedStats, lang: Lang, isSample = false
 /** Texto para una red, sin el link (X y Telegram lo reciben aparte; WhatsApp lo suma al final). */
 export function shareText(stats: WrappedStats, lang: Lang, network: ShareNetwork, isSample = false): string {
   const t = STRINGS[lang].share;
-  const { summary, crew } = shareTextParts(stats, lang, isSample);
+  const parts = shareTextParts(stats, lang, isSample);
+  // wa.me rompe los emojis al redirigir (llegan como «�»): en WhatsApp va sin el cuadradito.
+  const summary = network === 'whatsapp' ? parts.summary : `${parts.summary}${MARK}`;
   // Telegram pone el link arriba del texto; en las demás redes va después.
   const invite = network === 'telegram' ? t.inviteAfterLink : t.invite;
-  const full = [summary, crew, invite].filter(Boolean).join('\n\n');
+  const full = [summary, parts.crew, invite].filter(Boolean).join('\n\n');
   if (network !== 'x') return full;
   // En X: si no entra, primero sale la crew y después el resumen corto.
   if (xLength(full) + 1 + X_LINK <= X_LIMIT) return full;

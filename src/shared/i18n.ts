@@ -98,8 +98,8 @@ const es = {
       const contrib = `${d.total} ${d.totalN === 1 ? 'contribución' : 'contribuciones'}`;
       const tokens = d.tokensN === 0 ? 'cero días sin tokens' : `${d.tokens} ${d.tokensN === 1 ? 'día' : 'días'} sin tokens`;
       return d.lang
-        ? `Mi ${d.year} en GitHub: ${contrib}, ${d.lang} como lenguaje principal y ${tokens} 🟩`
-        : `Mi ${d.year} en GitHub: ${contrib} y ${tokens} 🟩`;
+        ? `Mi ${d.year} en GitHub: ${contrib}, ${d.lang} como lenguaje principal y ${tokens}`
+        : `Mi ${d.year} en GitHub: ${contrib} y ${tokens}`;
     },
     postEmpty: (year: number) => `Mi ${year} en GitHub, contado como una historia.`,
     postSample: 'Así se ve un año en GitHub contado como una historia.',
@@ -402,8 +402,8 @@ const en: Strings = {
       const contrib = `${d.total} ${d.totalN === 1 ? 'contribution' : 'contributions'}`;
       const tokens = d.tokensN === 0 ? 'zero days out of tokens' : `${d.tokens} ${d.tokensN === 1 ? 'day' : 'days'} out of tokens`;
       return d.lang
-        ? `My ${d.year} on GitHub: ${contrib}, mostly ${d.lang}, and ${tokens} 🟩`
-        : `My ${d.year} on GitHub: ${contrib} and ${tokens} 🟩`;
+        ? `My ${d.year} on GitHub: ${contrib}, mostly ${d.lang}, and ${tokens}`
+        : `My ${d.year} on GitHub: ${contrib} and ${tokens}`;
     },
     postEmpty: (year) => `My ${year} on GitHub, told as a story.`,
     postSample: 'This is what a year on GitHub looks like as a story.',
