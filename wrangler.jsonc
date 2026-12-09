@@ -17,8 +17,7 @@
     {
       "binding": "DB",
       "database_name": "commit-wrapped",
-      // Se reemplaza por el id real al crear la base con `wrangler d1 create commit-wrapped`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "ad2169ec-ae6d-4cd6-a1d4-11dd8cf7d0ad",
       "migrations_dir": "migrations"
     }
   ],
