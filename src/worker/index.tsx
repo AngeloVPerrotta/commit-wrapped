@@ -12,7 +12,6 @@ import { WrappedPage } from './pages/Wrapped';
 import { finishOAuth, revokeToken, startOAuth } from './auth';
 import type { AppEnv } from './env';
 import { getWrapped } from './github';
-import { ogRoutes } from './og/routes';
 
 type Env = AppEnv;
 type Ctx = Context<Env>;
@@ -179,9 +178,6 @@ app.get('/card/:file{[^/]+\\.svg}', async (c) => {
   // 200 a propósito: el proxy de imágenes de GitHub no muestra respuestas de error y el README quedaría roto.
   return c.body(renderPlaceholderCard(theme), 200, { ...headers, 'Cache-Control': 'public, max-age=300' });
 });
-
-// Imágenes para compartir (Open Graph e historias), en caché por datacenter.
-app.route('/og', ogRoutes);
 
 // Datos crudos del Wrapped (los usa la historia para refrescar y sirve para depurar).
 app.get('/api/wrapped/:user', async (c) => {

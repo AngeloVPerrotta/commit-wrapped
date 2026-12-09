@@ -3,7 +3,7 @@ import { raw } from 'hono/html';
 import { STRINGS, type Lang } from '../../shared/i18n';
 import { iconSvg } from '../../shared/icons';
 import { pixelOn, pixelWidth } from '../../shared/pixelfont';
-import { ogVersion, shareLinks, type ShareLinks } from '../../shared/share';
+import { shareLinks, type ShareLinks } from '../../shared/share';
 import { SCREEN_MS, SCREEN_TONE, buildStory, identicon, type ScreenKey, type StoryModel } from '../../shared/story';
 import type { WrappedStats } from '../../shared/wrapped';
 import { Layout } from './Layout';
@@ -520,7 +520,8 @@ export const WrappedPage: FC<WrappedPageProps> = ({ lang, stats, origin, repoUrl
   const t = s.story;
   const m = buildStory(stats, lang, { offsetMinutes: tzOffset ?? 0 });
   const links = shareLinks({ origin, lang, stats, isSample });
-  const ogImage = isSample ? `${origin}/og/default.png?lang=${lang}` : `${origin}/og/${encodeURIComponent(stats.login)}.png?lang=${lang}&v=${ogVersion(stats)}`;
+  // Plan gratis de Cloudflare: la vista previa es una imagen fija por idioma (public/og, generada con `npm run og:static`).
+  const ogImage = `${origin}/og/landing-${lang}.png`;
   const screen = (k: ScreenKey) => {
     switch (k) {
       case 'cover':

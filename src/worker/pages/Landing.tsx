@@ -174,7 +174,7 @@ export const Landing: FC<LandingProps> = ({ lang, origin, repoUrl, authorUrl, lo
       title={s.meta.title}
       description={s.meta.description}
       canonical={canonical}
-      ogImage={`${origin}/og/default.png?lang=${lang}`}
+      ogImage={`${origin}/og/landing-${lang}.png`}
       ogImageAlt={`Commit Wrapped · ${s.og.tagline}`}
       alternates={[
         { hreflang: 'es', href: `${origin}/es/` },

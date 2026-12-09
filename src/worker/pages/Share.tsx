@@ -30,19 +30,10 @@ export const ShareRow: FC<{ lang: Lang; links: ShareLinks }> = ({ lang, links })
             </a>
           </li>
         ))}
-        <li>
-          <a class="sh-btn sh-stories" href={links.storyImage} download={links.fileName} data-share-stories aria-label={t.stories} title={t.stories}>
-            {raw(iconSvg('instagram', 22, 'brand'))}
-          </a>
-        </li>
+        {/* «Historias» y «Descargar imagen» vuelven cuando la imagen vertical se pueda armar sin el plan pago. */}
         <li>
           <a class="sh-btn sh-copy" href={links.link} data-share-copy aria-label={t.copy} title={t.copy}>
             {raw(uiIconSvg('link', 22))}
-          </a>
-        </li>
-        <li>
-          <a class="sh-btn sh-download" href={links.storyImage} download={links.fileName} aria-label={t.download} title={t.download}>
-            {raw(uiIconSvg('download', 22))}
           </a>
         </li>
       </ul>
