@@ -1647,6 +1647,82 @@ h2 {
   font: 600 3.8cqw/1 var(--f-mono);
 }
 
+/* 7b · Proyectos del año (solo repos públicos) */
+.st-projects .st-in {
+  justify-content: center;
+  gap: 4cqw;
+}
+.pj-list {
+  display: grid;
+  gap: 2.4cqw;
+  margin: 1cqw 0;
+  padding: 0;
+  list-style: none;
+}
+.pj-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7cqw minmax(0, 1fr);
+  align-items: center;
+  gap: 3cqw;
+  padding: 2.8cqw 3.6cqw 4.4cqw;
+  border-radius: 4cqw;
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.pj-rank {
+  font: 400 4cqw/1 var(--f-pixel);
+  color: var(--accent);
+}
+.pj-who {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3cqw;
+  min-width: 0;
+}
+.pj-who b {
+  overflow: hidden;
+  font: 600 4.6cqw/1.2 var(--f-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pj-item:first-child .pj-who b {
+  font: 800 7cqw/1.05 var(--f-display);
+  letter-spacing: -0.03em;
+}
+.pj-who span {
+  flex: none;
+  font: 500 3.4cqw/1.3 var(--f-mono);
+  color: var(--muted);
+}
+.pj-bar {
+  position: absolute;
+  left: 13.6cqw;
+  right: 3.6cqw;
+  bottom: 2cqw;
+  height: 1cqw;
+  border-radius: 1cqw;
+  background: var(--c0);
+  transform-origin: left;
+}
+.pj-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  border-radius: inherit;
+  background: var(--accent);
+}
+.pj-line {
+  font-size: 5cqw;
+}
+.pj-note {
+  margin: 0;
+  font: 400 3.2cqw/1.3 var(--f-mono);
+  color: var(--muted);
+}
+
 /* 8 · Mensajes y rebobinado de git log */
 .st-messages .st-in {
   gap: 3cqw;

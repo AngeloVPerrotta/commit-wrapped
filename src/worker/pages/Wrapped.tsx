@@ -309,6 +309,28 @@ const Languages: FC<ScreenProps> = ({ m, t }) => {
   );
 };
 
+const Projects: FC<ScreenProps> = ({ m, t }) => (
+  <Screen k="projects">
+    <p class="st-kicker" id="h-projects">
+      {t.projects.kicker}
+    </p>
+    <ol class="pj-list">
+      {m.projects.items.map((p) => (
+        <li class="pj-item" style={`--w:${p.width}%`}>
+          <span class="pj-rank">{p.rank}</span>
+          <span class="pj-who">
+            <b>{p.name}</b>
+            <span>{p.commits}</span>
+          </span>
+          <i class="pj-bar" aria-hidden="true"></i>
+        </li>
+      ))}
+    </ol>
+    <p class="st-line pj-line">{m.projects.line}</p>
+    <p class="pj-note">{m.projects.note}</p>
+  </Screen>
+);
+
 const Messages: FC<ScreenProps> = ({ m, t }) => {
   const msg = m.messages;
   return (
@@ -538,6 +560,8 @@ export const WrappedPage: FC<WrappedPageProps> = ({ lang, stats, origin, repoUrl
         return <Friday m={m} t={t} />;
       case 'languages':
         return <Languages m={m} t={t} />;
+      case 'projects':
+        return <Projects m={m} t={t} />;
       case 'messages':
         return <Messages m={m} t={t} />;
       case 'crew':

@@ -335,6 +335,24 @@ const messages: Scene = (el, ctx) => {
   return run;
 };
 
+const projects: Scene = (el) => {
+  const run = new Run();
+  $$(el, '.pj-item').forEach((item, i) => {
+    const at = 300 + i * 200;
+    item.animate(
+      [
+        { opacity: 0, transform: 'translateX(12cqw)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 520, delay: at, easing: EASE, fill: 'backwards' },
+    );
+    item.querySelector('.pj-bar')?.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 700, delay: at + 200, easing: EASE, fill: 'backwards' });
+  });
+  rise($(el, '.pj-line'), 1500);
+  rise($(el, '.pj-note'), 1700);
+  return run;
+};
+
 const crew: Scene = (el) => {
   const run = new Run();
   rise($(el, '.st-title'), 100);
@@ -419,4 +437,4 @@ const credits: Scene = (el) => {
   return run;
 };
 
-export const SCENES: Record<string, Scene> = { cover, year, busiest, streak, hours, friday, languages, messages, crew, ai, archetype, empty, credits };
+export const SCENES: Record<string, Scene> = { cover, year, busiest, streak, hours, friday, languages, projects, messages, crew, ai, archetype, empty, credits };

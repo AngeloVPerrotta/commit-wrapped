@@ -13,6 +13,7 @@ export type ScreenKey =
   | 'hours'
   | 'friday'
   | 'languages'
+  | 'projects'
   | 'messages'
   | 'crew'
   | 'ai'
@@ -31,6 +32,7 @@ export const SCREEN_TONE: Record<ScreenKey, Tone> = {
   hours: 'night',
   friday: 'paper',
   languages: 'paper',
+  projects: 'accent',
   messages: 'term',
   crew: 'paper',
   ai: 'paper',
@@ -48,6 +50,7 @@ export const SCREEN_MS: Record<ScreenKey, number> = {
   hours: 7200,
   friday: 7200,
   languages: 7000,
+  projects: 7000,
   messages: 8400,
   crew: 7000,
   ai: 7400,
@@ -127,6 +130,7 @@ export interface StoryModel {
     /** 100 celdas: 0–2 = índice del lenguaje, 3 = el resto. */
     waffle: number[];
   };
+  projects: { has: boolean; items: { rank: string; name: string; commits: string; width: number }[]; line: string; note: string };
   messages: {
     has: boolean;
     fixValue: number;
@@ -251,7 +255,7 @@ export function buildStory(stats: WrappedStats, lang: Lang, time: StoryTime): St
       : new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(peakDate);
   const busiestCount = stats.busiestDay?.count ?? 0;
   const wd = peakDate.getUTCDay();
-  const busiestLine = busiestCount >= 30 ? t.busiest.huge : wd === 0 || wd === 6 ? t.busiest.weekend : t.busiest.weekday(weekday);
+  const busiestLine = busiestCount >= 30 ? t.busiest.huge : wd === 0 || wd === 6 ? t.busiest.weekend : t.busiest.weekday;
 
   // ---------- racha y días sin tokens ----------
   const longest = stats.streak?.longest ?? 0;
@@ -285,13 +289,26 @@ export function buildStory(stats: WrappedStats, lang: Lang, time: StoryTime): St
     for (let k = 0; k < cells && waffle.length < 100; k++) waffle.push(i);
   });
   while (waffle.length < 100) waffle.push(3);
+  const about = top ? t.languages.about[top.name] : undefined;
   const langLine = !top
     ? ''
-    : top.share >= 0.7 || !second
+    : about
+      ? about
+      : top.share >= 0.7 || !second
       ? t.languages.loyal(top.name)
       : top.share >= 0.45
         ? t.languages.lead(top.name, second.name)
         : t.languages.poly;
+
+  // ---------- proyectos (solo repos públicos) ----------
+  const own = `${stats.login.toLowerCase()}/`;
+  const repos = (stats.topRepos ?? []).filter((r) => r.commits > 0).slice(0, 5);
+  const maxCommits = Math.max(1, ...repos.map((r) => r.commits));
+  const repoSum = repos.reduce((sum, r) => sum + r.commits, 0);
+  const hasProjects = repos.length > 0;
+  const projectName = (full: string) => (full.toLowerCase().startsWith(own) ? full.slice(own.length) : full);
+  const projectsLine =
+    repos.length === 1 ? t.projects.one : repos[0] && repos[0].commits >= repoSum * 0.5 ? t.projects.focus(projectName(repos[0].name)) : t.projects.spread;
 
   // ---------- mensajes ----------
   const m = stats.messages;
@@ -376,6 +393,7 @@ export function buildStory(stats: WrappedStats, lang: Lang, time: StoryTime): St
         'streak',
         ...(hasHours ? (['hours', 'friday'] as const) : []),
         ...(hasLangs ? (['languages'] as const) : []),
+        ...(hasProjects ? (['projects'] as const) : []),
         ...(hasMessages ? (['messages'] as const) : []),
         ...(hasCrew ? (['crew'] as const) : []),
         ...(hasAi ? (['ai'] as const) : []),
@@ -441,6 +459,17 @@ export function buildStory(stats: WrappedStats, lang: Lang, time: StoryTime): St
       line: langLine,
       list: langs.map((l) => ({ name: l.name, color: l.color || '#8b949e', pct: pct(l.share) })),
       waffle,
+    },
+    projects: {
+      has: hasProjects,
+      items: repos.map((r, i) => ({
+        rank: String(i + 1).padStart(2, '0'),
+        name: projectName(r.name),
+        commits: t.projects.commits(r.commits, n(r.commits)),
+        width: Math.max(4, Math.round((r.commits / maxCommits) * 100)),
+      })),
+      line: projectsLine,
+      note: t.projects.note,
     },
     messages: {
       has: hasMessages,
